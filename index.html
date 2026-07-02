@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARPS · DNA Cascais — Workwell</title>
+<style>
+  :root{
+    --roxo:#691FB1; --roxo-claro:#C6C3E7; --roxo-escuro:#736CCE;
+    --rosa:#FF357B; --rosa-claro:#FFC6D9; --rosa-escuro:#BE1356;
+    --azul:#57B1DD; --azul-claro:#E5F7FF; --azul-escuro:#2C6EAF;
+    --ambar:#F2A33C;
+    --tinta:#2B2540; --tinta-suave:#6E6787; --fundo:#F7F5FC; --card:#FFFFFF;
+    --raio:14px; --sombra:0 6px 24px rgba(105,31,177,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Averta','Helvetica Neue',Helvetica,Arial,sans-serif;background:var(--fundo);color:var(--tinta);line-height:1.5}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px}
+  header{background:linear-gradient(120deg,var(--roxo) 0%,#4B1583 70%);color:#fff;border-radius:var(--raio);padding:30px 32px;box-shadow:var(--sombra);position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
+  header::before{content:"";position:absolute;right:60px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(255,53,123,.18)}
+  .marca{font-weight:800;font-style:italic;font-size:20px}
+  .marca span{color:var(--rosa-claro)}
+  h1{font-weight:800;font-style:italic;font-size:30px;margin-top:14px;line-height:1.15}
+  .sub{margin-top:6px;font-size:15px;color:var(--roxo-claro)}
+  .header-meta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:13px}
+
+  .painel{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:40px;text-align:center;margin-top:26px}
+  .spinner{width:44px;height:44px;border:4px solid var(--roxo-claro);border-top-color:var(--roxo);border-radius:50%;margin:0 auto 18px;animation:rodar 1s linear infinite}
+  @keyframes rodar{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.5s}.barra{transition:none}}
+  .recolha .grande{font-size:52px;font-weight:800;color:var(--roxo)}
+  .recolha p{color:var(--tinta-suave);max-width:520px;margin:8px auto 0}
+  .prog{height:14px;border-radius:999px;background:#EFEBF8;max-width:420px;margin:22px auto 6px;overflow:hidden}
+  .prog>div{height:100%;background:linear-gradient(90deg,var(--roxo-escuro),var(--roxo));border-radius:999px}
+  .erro-caixa{border-left:5px solid var(--rosa);text-align:left}
+  .erro-caixa h3{color:var(--rosa-escuro)}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:26px}
+  .kpi{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:20px 22px}
+  .kpi .rotulo{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta-suave);font-weight:700}
+  .kpi .valor{font-size:32px;font-weight:800;color:var(--roxo);margin-top:4px}
+  .kpi .extra{font-size:13px;color:var(--tinta-suave);margin-top:2px}
+  section{margin-top:30px}
+  h2{font-size:20px;font-weight:800;font-style:italic;color:var(--roxo)}
+  .h2-sub{font-size:13px;color:var(--tinta-suave);margin-top:2px;margin-bottom:14px}
+  .dim-card{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:22px 24px}
+  .dim{padding:14px 0;border-bottom:1px solid #EEEAF7}
+  .dim:last-child{border-bottom:none}
+  .dim-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .dim-nome{font-weight:700;font-size:15px}
+  .dim-media{font-weight:800;font-size:15px}
+  .nivel{display:inline-block;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle}
+  .n-baixo{background:var(--azul-claro);color:var(--azul-escuro)}
+  .n-moderado{background:#FDEBD2;color:#9A6212}
+  .n-elevado{background:var(--rosa-claro);color:var(--rosa-escuro)}
+  .pista{position:relative;height:12px;border-radius:999px;background:#EFEBF8;margin-top:10px}
+  .pista .marca-limiar{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--roxo-claro)}
+  .barra{height:100%;border-radius:999px;width:0;transition:width .9s ease}
+  .b-baixo{background:var(--azul)} .b-moderado{background:var(--ambar)} .b-elevado{background:var(--rosa)}
+  .legenda{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--tinta-suave)}
+  .legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .duas-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.duas-col{grid-template-columns:1fr}}
+  .lista-card{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:20px 24px}
+  .lista-card h3{font-size:15px;font-weight:800;margin-bottom:10px}
+  .lista-card.criticos h3{color:var(--rosa-escuro)}
+  .lista-card.fortes h3{color:var(--azul-escuro)}
+  .lista-card ul{list-style:none}
+  .lista-card li{padding:8px 0 8px 22px;position:relative;font-size:14px;border-bottom:1px dashed #EEEAF7}
+  .lista-card li:last-child{border-bottom:none}
+  .lista-card.criticos li::before{content:"";position:absolute;left:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--rosa)}
+  .lista-card.fortes li::before{content:"";position:absolute;left:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--azul)}
+  .lista-card li small{color:var(--tinta-suave)}
+  footer{margin-top:36px;background:var(--roxo-claro);border-radius:var(--raio);padding:18px 24px;font-size:12.5px;color:#4B4470}
+  footer strong{color:var(--roxo)}
+  .atualizado{text-align:right;font-size:12px;color:var(--tinta-suave);margin-top:14px}
+  @media print{
+    body{background:#fff}
+    .kpi,.dim-card,.lista-card{box-shadow:none;border:1px solid #E3DDF2}
+    header,.barra,.nivel{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca">workwell<span>.</span></div>
+    <h1>Avaliação de Riscos Psicossociais</h1>
+    <div class="sub">DNA Cascais · resultados agregados em atualização automática</div>
+    <div class="header-meta">
+      <span class="chip" id="chip-n">n = —</span>
+      <span class="chip" id="chip-estado">a carregar…</span>
+    </div>
+  </header>
+
+  <div id="app">
+    <div class="painel"><div class="spinner" role="status" aria-label="A carregar"></div><p>A carregar os resultados…</p></div>
+  </div>
+
+  <div class="atualizado" id="atualizado"></div>
+
+  <footer>
+    <strong>Nota metodológica.</strong> Resultados agregados de todas as respostas válidas ao questionário ARPS. Escala 1–5, com itens de recurso invertidos para que valores mais altos representem sempre maior exposição ao risco. Classificação: ≤ 2,33 Baixo · 2,34–3,66 Moderado · ≥ 3,67 Elevado. Por proteção do anonimato, os resultados só são apresentados com um mínimo de 7 respostas válidas e nunca desagregados por subgrupos. Relatório final e recomendações de intervenção: equipa multidisciplinar Workwell.
+  </footer>
+</div>
+
+<script>
+/* ==== CONFIGURAÇÃO ====
+   URL da Edge Function no Supabase (projeto btdlohjmjogzkefjmvpn): */
+const RESULTADOS_URL = "https://btdlohjmjogzkefjmvpn.supabase.co/functions/v1/arps-resultados";
+const REFRESH_MIN = 5; // refetch automático (minutos)
+/* ====================== */
+
+function classe(n){ n=(n||'').toLowerCase(); return n.startsWith('ele')?'elevado':n.startsWith('mod')?'moderado':'baixo'; }
+function fmt(x){ return x.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ const d=document.createElement('div'); d.textContent=String(s??''); return d.innerHTML; }
+
+async function carregar(){
+  const app=document.getElementById('app');
+  try{
+    const resp=await fetch(RESULTADOS_URL,{cache:'no-store'});
+    const r=await resp.json();
+    if(r.estado==='ERRO') throw new Error(r.erro||'erro no servidor');
+
+    document.getElementById('chip-n').textContent='n = '+(r.n??'—');
+    document.getElementById('chip-estado').textContent=r.estado==='OK'?'resultados disponíveis':'em recolha';
+    document.getElementById('atualizado').textContent='Última atualização: '+new Date().toLocaleString('pt-PT');
+
+    if(r.estado!=='OK'){
+      const min=r.minimo||7;
+      const pct=Math.min(100,Math.round((r.n||0)/min*100));
+      app.innerHTML='<div class="painel recolha">'+
+        '<div class="grande">'+(r.n||0)+' / '+min+'</div>'+
+        '<h3>Recolha de respostas em curso</h3>'+
+        '<p>Para garantir o anonimato de quem responde, os resultados agregados só ficam disponíveis a partir de '+min+' respostas válidas. Esta página atualiza automaticamente.</p>'+
+        '<div class="prog"><div style="width:'+pct+'%"></div></div>'+
+        '<p style="font-size:12px">'+pct+'% do mínimo necessário</p></div>';
+      return;
+    }
+
+    const dims=r.dimensoes||[];
+    const itens=r.itens||[];
+    const criticos=itens.filter(i=>i.valor>=3.67).sort((a,b)=>b.valor-a.valor).slice(0,6);
+    const fortes=itens.slice().sort((a,b)=>a.valor-b.valor).slice(0,5);
+    const nElev=dims.filter(d=>classe(d.nivel)==='elevado').length;
+    const nBaixo=dims.filter(d=>classe(d.nivel)==='baixo').length;
+    const g=r.indice_global||{};
+
+    app.innerHTML=
+    '<div class="kpis">'+
+      '<div class="kpi"><div class="rotulo">Respostas válidas</div><div class="valor">'+r.n+'</div><div class="extra">análise agregada</div></div>'+
+      '<div class="kpi"><div class="rotulo">Índice global de risco</div><div class="valor">'+(g.valor!=null?fmt(g.valor):'—')+'</div><div class="extra">'+(g.nivel?'<span class="nivel n-'+classe(g.nivel)+'" style="margin-left:0">'+esc(g.nivel)+'</span>':'')+'</div></div>'+
+      '<div class="kpi"><div class="rotulo">Dimensões em risco elevado</div><div class="valor">'+nElev+'</div><div class="extra">nível ≥ 3,67</div></div>'+
+      '<div class="kpi"><div class="rotulo">Dimensões favoráveis</div><div class="valor">'+nBaixo+'</div><div class="extra">nível ≤ 2,33</div></div>'+
+    '</div>'+
+    '<section><h2>Perfil de risco por dimensão</h2>'+
+    '<div class="h2-sub">Escala 1–5 · valores mais altos = maior exposição ao risco · limiares 2,33 e 3,67</div>'+
+    '<div class="dim-card">'+
+      dims.map(d=>{const c=classe(d.nivel);const pct=Math.max(0,Math.min(100,((d.valor-1)/4)*100));
+        return '<div class="dim"><div class="dim-topo"><span class="dim-nome">'+esc(d.nome)+'<span class="nivel n-'+c+'">'+esc(d.nivel)+'</span></span>'+
+        '<span class="dim-media">'+fmt(d.valor)+' / 5</span></div>'+
+        '<div class="pista"><div class="marca-limiar" style="left:'+(((2.33-1)/4)*100)+'%"></div>'+
+        '<div class="marca-limiar" style="left:'+(((3.67-1)/4)*100)+'%"></div>'+
+        '<div class="barra b-'+c+'" data-w="'+pct+'"></div></div></div>';}).join('')+
+      '<div class="legenda"><span><i style="background:var(--azul)"></i>Baixo (≤ 2,33)</span>'+
+      '<span><i style="background:var(--ambar)"></i>Moderado (2,34 – 3,66)</span>'+
+      '<span><i style="background:var(--rosa)"></i>Elevado (≥ 3,67)</span></div>'+
+    '</div></section>'+
+    '<section><h2>Leitura dos resultados</h2>'+
+    '<div class="h2-sub">Itens com maior exposição ao risco vs. recursos protetores</div>'+
+    '<div class="duas-col">'+
+      '<div class="lista-card criticos"><h3>Itens críticos (≥ 3,67)</h3><ul>'+
+        (criticos.length?criticos.map(i=>'<li>'+esc(i.nome)+' <small>— '+fmt(i.valor)+'</small></li>').join(''):'<li>Sem itens em nível elevado.</li>')+
+      '</ul></div>'+
+      '<div class="lista-card fortes"><h3>Recursos protetores</h3><ul>'+
+        fortes.map(i=>'<li>'+esc(i.nome)+' <small>— '+fmt(i.valor)+'</small></li>').join('')+
+      '</ul></div>'+
+    '</div></section>';
+
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.querySelectorAll('.barra').forEach(b=>{b.style.width=b.dataset.w+'%';});
+    }));
+  }catch(err){
+    app.innerHTML='<div class="painel erro-caixa"><h3>Não foi possível carregar os resultados</h3><p>Tenta novamente dentro de momentos.</p><p style="font-size:12px;color:var(--tinta-suave);margin-top:8px">'+esc(err.message)+'</p></div>';
+  }
+}
+carregar();
+setInterval(carregar, REFRESH_MIN*60*1000);
+</script>
+</body>
+</html>
